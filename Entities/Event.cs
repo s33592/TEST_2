@@ -15,5 +15,7 @@
 
         public string Status { get; set; } = string.Empty;
 
+        public ICollection<Registration> Registrations { get; set; }
+
     }
 }

@@ -9,5 +9,7 @@
 
         public string Phone { get; set; } = string.Empty;
 
+        public ICollection<Registration> Registrations { get; set; }
+
     }
 }

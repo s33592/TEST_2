@@ -7,6 +7,11 @@ namespace TEST_2.Data
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
         public DbSet<Attendee> Attendees { get; set; }
+        public DbSet<Registration> Registrations { get; set; }
+        public DbSet<Event> Events { get; set; }
+         public DbSet<VenueDetail> VenueDetails { get; set; }
+
+        public DbSet<Venue> Venues { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -45,6 +50,34 @@ namespace TEST_2.Data
                 config.Property(v => v.Address).HasMaxLength(200).IsRequired();
                 config.Property(v => v.Capacity).IsRequired();
                 config.Property(v => v.Phone).HasMaxLength(9).IsRequired();
+            });
+
+            modelBuilder.Entity<Event>(config =>
+            {
+                config.ToTable("Events");
+                config.HasKey(e => e.EventId);
+                config.Property(e => e.EventId).ValueGeneratedOnAdd();
+                config.Property(e => e.Name).HasMaxLength(50).IsRequired();
+                config.Property(e => e.EventDate).IsRequired();
+                config.Property(e => e.TicketPrice).HasColumnType("decimal(10,2)").IsRequired();
+                config.Property(e => e.Status).HasMaxLength(50).IsRequired();
+                config.HasOne(e => e.Venue)
+                      .WithMany(v => v.Events)
+                      .HasForeignKey(e => e.VenueId);
+            });
+
+            modelBuilder.Entity<Registration>(config =>
+            {
+                config.ToTable("Registrations");
+                config.HasKey(r => new { r.AttendeeId, r.EventId });
+                config.Property(r => r.RegisteredAt).IsRequired();
+                config.Property(r => r.SeatNumber).HasMaxLength(10).IsRequired(false);
+                config.HasOne(r => r.Attendee)
+                      .WithMany(a => a.Registrations)
+                      .HasForeignKey(r => r.AttendeeId);
+                config.HasOne(r => r.Event)
+                      .WithMany(e => e.Registrations)
+                      .HasForeignKey(r => r.EventId);
             });
         }
     }
